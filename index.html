@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Diseño Jerárquico y VLSM · DCCE ESPE · Ing. Julio Gancino</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0a1929 0%, #0d2137 40%, #132f4c 100%);
+      color: #e6edf3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    .presentation-wrapper {
+      width: 100%;
+      max-width: 1200px;
+      height: 92vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+    }
+    .espe-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 2rem;
+      background: rgba(10, 25, 45, 0.85);
+      backdrop-filter: blur(12px);
+      border-radius: 3rem;
+      margin-bottom: 0.8rem;
+      border: 1px solid rgba(74, 144, 226, 0.3);
+      flex-wrap: wrap;
+      gap: 1rem;
+      z-index: 10;
+    }
+    .logo-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .logo-espe {
+      background: white;
+      border-radius: 15px;
+      padding: 0.3rem;
+      width: 55px;
+      height: 55px;
+      object-fit: contain;
+      box-shadow: 0 6px 14px rgba(0, 160, 255, 0.3);
+    }
+    .docente-info h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+    .docente-info .sub {
+      font-size: 0.8rem;
+      color: #a0c4f0;
+    }
+    .badge-dcce {
+      background: #1a3350;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      color: #c3e0ff;
+      border: 1px solid #4a90e2;
+      font-size: 0.85rem;
+    }
+    .slides-main-container {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .arrow-btn {
+      background: rgba(30, 60, 100, 0.85);
+      backdrop-filter: blur(12px);
+      border: 2px solid #4a90e2;
+      color: white;
+      font-size: 2.5rem;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+    .arrow-btn:hover {
+      background: #4a90e2;
+      transform: scale(1.1);
+      box-shadow: 0 12px 25px rgba(74, 144, 226, 0.5);
+    }
+    .arrow-btn:active {
+      transform: scale(0.95);
+    }
+    .arrow-btn.disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      pointer-events: none;
+      border-color: #555;
+    }
+    .slides-container {
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 2.5rem;
+      background: rgba(12, 25, 45, 0.6);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(74, 144, 226, 0.3);
+      position: relative;
+    }
+    .slides-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      will-change: transform;
+    }
+    .slide {
+      min-width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 2rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      background: rgba(10, 22, 40, 0.75);
+      border-radius: 2.5rem;
+    }
+    .slide::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide::-webkit-scrollbar-thumb {
+      background: #4a90e2;
+      border-radius: 10px;
+    }
+    h2 {
+      font-size: 2rem;
+      font-weight: 650;
+      color: #d4e6ff;
+      border-left: 7px solid #4a90e2;
+      padding-left: 1.4rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    h3 {
+      font-size: 1.35rem;
+      color: #b0d0ff;
+      margin: 0.8rem 0 0.3rem;
+    }
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      align-items: flex-start;
+    }
+    .card {
+      background: rgba(18, 32, 50, 0.8);
+      border-radius: 1.6rem;
+      padding: 1.4rem;
+      flex: 1 1 260px;
+      border: 1px solid #2e4b6e;
+      transition: transform 0.2s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 28px -8px #0a1e30;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #0e1f30;
+      border-radius: 1.2rem;
+      overflow: hidden;
+    }
+    th {
+      background: #1e3a55;
+      padding: 0.8rem;
+      font-weight: 600;
+    }
+    td,
+    th {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #2e4055;
+    }
+    button {
+      background: #2c5282;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.6rem 1.4rem;
+      border-radius: 2.5rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #4a90e2;
+    }
+    .nav-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      margin-top: 0.8rem;
+    }
+    .dot-indicators {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #2a4660;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .dot.active {
+      background: #4a90e2;
+      box-shadow: 0 0 12px #4a90e2;
+      transform: scale(1.3);
+    }
+    .page-indicator {
+      color: #aac8ff;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .highlight {
+      color: #f1c40f;
+      font-weight: 700;
+    }
+    ul {
+      padding-left: 1.2rem;
+    }
+    li {
+      margin-bottom: 0.3rem;
+    }
+    .example-box {
+      background: #0b1b2f;
+      border-radius: 1.2rem;
+      padding: 1.2rem;
+      border: 1px solid #2e4b6e;
+      font-family: monospace;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-wrapper">
+    <!-- HEADER FIJO -->
+    <div class="espe-header">
+      <div class="logo-title">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTtbSDyHySlfGVRvshDVAp9wBI8RQ-M6qpMBw&s" alt="Logo DCCE ESPE" class="logo-espe">
+        <div class="docente-info">
+          <h1>Diseño Jerárquico y VLSM</h1>
+          <div class="sub">Ing. Julio Gancino · Redes de Computadoras · ESPE</div>
+        </div>
+      </div>
+      <div class="badge-dcce">DCCE · Depto. Ciencias de la Computación</div>
+    </div>
+
+    <!-- FLECHAS Y SLIDES -->
+    <div class="slides-main-container">
+      <div class="arrow-btn" id="prevArrow" onclick="changeSlide(-1)">❮</div>
+
+      <div class="slides-container" id="slidesContainer">
+        <div class="slides-track" id="slidesTrack">
+
+          <!-- SLIDE 0: PORTADA -->
+          <div class="slide" style="justify-content: center; align-items: center; text-align: center;">
+            <svg width="170" height="170" viewBox="0 0 180 180" style="margin-bottom: 1rem;">
+              <rect x="30" y="30" width="120" height="120" rx="16" fill="none" stroke="#4a90e2" stroke-width="3" stroke-dasharray="8 5">
+                <animateTransform attributeName="transform" type="rotate" from="0 90 90" to="360 90 90" dur="25s" repeatCount="indefinite" />
+              </rect>
+              <text x="90" y="80" text-anchor="middle" fill="white" font-size="18" font-weight="bold">3 Capas</text>
+              <text x="90" y="105" text-anchor="middle" fill="#f1c40f" font-size="18" font-weight="bold">VLSM</text>
+              <text x="90" y="130" text-anchor="middle" fill="#a0c4f0" font-size="10">Diseño y Subneteo</text>
+            </svg>
+            <h2 style="border-left: none; font-size: 2.4rem;">🏗️ Diseño Jerárquico de Tres Capas<br>📐 Núcleo Colapsado y Subredes VLSM</h2>
+            <p style="font-size:1.2rem; color:#bdd6f0;">Conceptos, aplicación y ejemplos prácticos de subneteo</p>
+            <p style="font-size:1rem; margin-top:1rem;">Ing. Julio Gancino · Universidad de las Fuerzas Armadas ESPE</p>
+            <p style="color:#8aa0b8; margin-top: 1rem;">Use las flechas laterales para navegar</p>
+          </div>
+
+          <!-- SLIDE 1: INTRODUCCIÓN AL DISEÑO JERÁRQUICO -->
+          <div class="slide">
+            <h2>🧱 1. ¿Por qué un diseño jerárquico?</h2>
+            <div class="flex-row">
+              <div class="card">
+                <h3>Redes planas vs. jerárquicas</h3>
+                <p>Una red plana (sin capas) no escala bien. El tráfico de broadcast, la falta de segmentación y la gestión compleja limitan su crecimiento.</p>
+                <p><span class="highlight">Solución:</span> dividir la red en niveles funcionales.</p>
+              </div>
+              <div class="card">
+                <h3>Objetivos del modelo jerárquico</h3>
+                <ul>
+                  <li>🔹 Escalabilidad: agregar dispositivos sin rediseñar.</li>
+                  <li>🔹 Mantenibilidad: cada capa cumple una función clara.</li>
+                  <li>🔹 Disponibilidad: redundancia y convergencia rápida.</li>
+                  <li>🔹 Seguridad: políticas por capa.</li>
+                </ul>
+              </div>
+            </div>
+            <p>El modelo jerárquico de Cisco divide la red en <strong>tres capas</strong>: Acceso, Distribución y Núcleo.</p>
+          </div>
+
+          <!-- SLIDE 2: MODELO DE TRES CAPAS -->
+          <div class="slide">
+            <h2>🏛️ 2. Modelo Jerárquico de Tres Capas</h2>
+            <svg viewBox="0 0 500 250" width="100%" height="200" xmlns="http://www.w3.org/2000/svg">
+              <rect x="150" y="10" width="200" height="50" rx="10" fill="#1abc9c" opacity="0.85"><animate attributeName="opacity" values="0.7;1;0.7" dur="3s" repeatCount="indefinite"/></rect>
+              <text x="250" y="40" text-anchor="middle" fill="white" font-weight="bold">Capa de Núcleo (Core)</text>
+              <rect x="120" y="80" width="260" height="50" rx="10" fill="#3498db" opacity="0.85"><animate attributeName="opacity" values="0.8;1;0.8" dur="2.5s" repeatCount="indefinite"/></rect>
+              <text x="250" y="110" text-anchor="middle" fill="white" font-weight="bold">Capa de Distribución</text>
+              <rect x="80" y="150" width="340" height="50" rx="10" fill="#9b59b6" opacity="0.85"><animate attributeName="opacity" values="0.7;1;0.7" dur="3.2s" repeatCount="indefinite"/></rect>
+              <text x="250" y="180" text-anchor="middle" fill="white" font-weight="bold">Capa de Acceso</text>
+              <!-- flechas -->
+              <line x1="250" y1="60" x2="250" y2="80" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+              <line x1="250" y1="130" x2="250" y2="150" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+            </svg>
+            <p>La capa de <span class="highlight">Acceso</span> conecta usuarios finales, la de <span class="highlight">Distribución</span> agrega y aplica políticas, y el <span class="highlight">Núcleo</span> transporta tráfico a alta velocidad.</p>
+          </div>
+
+          <!-- SLIDE 3: CAPA DE ACCESO -->
+          <div class="slide">
+            <h2>🔌 3. Capa de Acceso (Access Layer)</h2>
+            <div class="flex-row">
+              <div class="card">
+                <h3>Función principal</h3>
+                <p>Proveer conectividad a los dispositivos finales: PCs, teléfonos IP, puntos de acceso, impresoras. Es la primera línea de la red.</p>
+                <p><span class="highlight">Dispositivos típicos:</span> switches de capa 2, puntos de acceso inalámbrico.</p>
+              </div>
+              <div class="card">
+                <h3>Servicios comunes</h3>
+                <ul>
+                  <li>🔸 VLANs y segmentación de tráfico</li>
+                  <li>🔸 Port Security (seguridad de puertos)</li>
+                  <li>🔸 Power over Ethernet (PoE)</li>
+                  <li>🔸 Control de tormentas de broadcast</li>
+                  <li>🔸 Autenticación 802.1X</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 4: CAPA DE DISTRIBUCIÓN -->
+          <div class="slide">
+            <h2>📦 4. Capa de Distribución (Distribution Layer)</h2>
+            <div class="flex-row">
+              <div class="card">
+                <h3>Agregación y políticas</h3>
+                <p>Concentra el tráfico de múltiples switches de acceso y aplica políticas de red, enrutamiento entre VLANs, listas de control de acceso (ACL) y calidad de servicio (QoS).</p>
+                <p><span class="highlight">Dispositivos:</span> switches multicapa (capa 3), routers.</p>
+              </div>
+              <div class="card">
+                <h3>Tareas específicas</h3>
+                <ul>
+                  <li>🔸 Inter-VLAN routing</li>
+                  <li>🔸 Filtrado de paquetes (ACLs)</li>
+                  <li>🔸 Redistribución de rutas</li>
+                  <li>🔸 Punto de demarcación para políticas</li>
+                  <li>🔸 Conexión a WAN / Internet</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 5: CAPA DE NÚCLEO -->
+          <div class="slide">
+            <h2>⚡ 5. Capa de Núcleo (Core Layer)</h2>
+            <div class="flex-row">
+              <div class="card">
+                <h3>El backbone de la red</h3>
+                <p>Diseñada para transportar grandes volúmenes de tráfico de forma extremadamente rápida y confiable. Debe tener redundancia y baja latencia.</p>
+                <p><span class="highlight">Equipos:</span> switches de núcleo de alta capacidad (10/40/100 Gbps), routers de backbone.</p>
+              </div>
+              <div class="card">
+                <h3>Principios de diseño</h3>
+                <ul>
+                  <li>🔸 Alta velocidad de conmutación</li>
+                  <li>🔸 Tolerancia a fallos (enlaces redundantes)</li>
+                  <li>🔸 No debe implementar políticas complejas (ralentizaría)</li>
+                  <li>🔸 Enrutamiento dinámico rápido (OSPF, EIGRP)</li>
+                  <li>🔸 Evitar procesamiento de paquetes pesado</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDE 6: NÚCLEO COLAPSADO -->
+          <div class="slide">
+            <h2>🎯 6. Diseño de Núcleo Colapsado (Collapsed Core)</h2>
+            <div class="flex-row">
+              <div class="card">
+                <h3>¿Qué es?</h3>
+                <p>En redes pequeñas o medianas, las capas de Distribución y Núcleo se fusionan en una sola capa. Esto reduce costos y complejidad manteniendo buena parte de los beneficios.</p>
+              </div>
+              <div class="card">
+                <h3>Ventajas y limitaciones</h3>
+                <p>✅ Menor costo, administración más simple.<br>❌ Menos escalabilidad, el núcleo asume funciones de distribución.</p>
+                <p>Es adecuado para campus con pocos edificios o redes empresariales de tamaño medio.</p>
+              </div>
+            </div>
+            <svg viewBox="0 0 400 160" width="100%" height="140" xmlns="http://www.w3.org/2000/svg">
+              <rect x="120" y="10" width="180" height="50" rx="10" fill="#e67e22"><animate attributeName="opacity" values="0.8;1;0.8" dur="2.8s" repeatCount="indefinite"/></rect>
+              <text x="210" y="40" text-anchor="middle" fill="white" font-weight="bold">Núcleo Colapsado</text>
+              <rect x="70" y="80" width="280" height="50" rx="10" fill="#9b59b6"><animate attributeName="opacity" values="0.7;1;0.7" dur="3s" repeatCount="indefinite"/></rect>
+              <text x="210" y="110" text-anchor="middle" fill="white" font-weight="bold">Capa de Acceso</text>
+              <line x1="210" y1="60" x2="210" y2="80" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
+            </svg>
+          </div>
+
+          <!-- SLIDE 7: COMPARACIÓN MODELOS -->
+          <div class="slide">
+            <h2>⚖️ 7. Comparación: Tres Capas vs Núcleo Colapsado</h2>
+            <table>
+              <tr><th>Característica</th><th>Tres Capas</th><th>Núcleo Colapsado</th></tr>
+              <tr><td>Niveles</td><td>Acceso, Distribución, Core</td><td>Acceso y Core/Distribución</td></tr>
+              <tr><td>Escalabilidad</td><td>Alta</td><td>Moderada</td></tr>
+              <tr><td>Costo</td><td>Mayor (más equipos)</td><td>Menor</td></tr>
+              <tr><td>Complejidad</td><td>Alta (más capas)</td><td>Baja</td></tr>
+              <tr><td>Uso típico</td><td>Grandes campus, data centers</td><td>Redes medianas, sucursales</td></tr>
+              <tr><td>Redundancia</td><td>Completa, por capa</td><td>Limitada al núcleo</td></tr>
+            </table>
+          </div>
+
+          <!-- SLIDE 8: INTRODUCCIÓN A VLSM -->
+          <div class="slide">
+            <h2>📐 8. VLSM: Máscara de Subred de Longitud Variable</h2>
+            <div class="flex-row">
+              <div class="card">
+                <h3>Definición</h3>
+                <p><strong>Variable Length Subnet Masking</strong> permite dividir una red en subredes de diferentes tamaños, usando máscaras de subred de distinta longitud dentro del mismo espacio de direcciones.</p>
+              </div>
+              <div class="card">
+                <h3>RFC 1812</h3>
+                <p>El estándar <strong>RFC 1812</strong> (Requirements for IP Version 4 Routers) exige que los routers soporten VLSM para un uso eficiente de direcciones IPv4.</p>
+              </div>
+            </div>
+            <p>Sin VLSM, todas las subredes heredan la misma máscara (FLSM), desperdiciando direcciones.</p>
+          </div>
+
+          <!-- SLIDE 9: FLSM vs VLSM -->
+          <div class="slide">
+            <h2>🔄 9. Comparación FLSM vs VLSM</h2>
+            <table>
+              <tr><th>FLSM (Fixed Length)</th><th>VLSM</th></tr>
+              <tr><td>Todas las subredes tienen el mismo tamaño</td><td>Subredes de tamaños diferentes según necesidad</td></tr>
+              <tr><td>Desperdicia direcciones en enlaces WAN</td><td>Optimiza el uso: asigna solo las IPs necesarias</td></tr>
+              <tr><td>Ejemplo: /24 fijo → 256 IPs por subred</td><td>Ejemplo: /30 para enlace punto a punto (2 hosts)</td></tr>
+              <tr><td>No soportado por protocolos antiguos (RIPv1)</td><td>Requerido por protocolos sin clase: OSPF, EIGRP, RIPv2</td></tr>
+            </table>
+            <p><span class="highlight">VLSM se basa en enrutamiento sin clase (classless)</span>, ignorando las antiguas clases A, B, C.</p>
+          </div>
+
+          <!-- SLIDE 10: CÁLCULO VLSM -->
+          <div class="slide">
+            <h2>🧮 10. Pasos para subnetear con VLSM</h2>
+            <ol>
+              <li>Ordenar los requerimientos de hosts de mayor a menor.</li>
+              <li>Determinar el número de bits de host necesarios: 2<sup>n</sup> - 2 ≥ hosts requeridos.</li>
+              <li>Calcular la nueva máscara: <span class="highlight">32 - bits de host</span>.</li>
+              <li>Asignar la subred de mayor tamaño primero.</li>
+              <li>Calcular la siguiente subred disponible y repetir.</li>
+            </ol>
+            <div class="card">
+              <p><strong>Fórmulas clave:</strong><br>
+              Hosts por subred = 2<sup>h</sup> - 2 (donde h = bits de host).<br>
+              Nueva máscara = /(32 - h).<br>
+              Incremento de subred = 2<sup>h</sup>.</p>
+            </div>
+          </div>
+
+          <!-- SLIDE 11: EJEMPLO 1 VLSM -->
+          <div class="slide">
+            <h2>📋 11. Ejemplo 1 – Red 192.168.1.0/24</h2>
+            <p><strong>Requerimientos:</strong> A) 100 hosts, B) 50 hosts, C) 20 hosts, D) enlace WAN (2 hosts).</p>
+            <div class="example-box">
+              Subred A (100 hosts): máscara /25 → 128 IPs (2<sup>7</sup>).<br>
+              &nbsp;&nbsp;Red: 192.168.1.0/25, rango 192.168.1.1 – 192.168.1.126, broadcast 192.168.1.127.<br><br>
+              Subred B (50 hosts): máscara /26 → 64 IPs (2<sup>6</sup>).<br>
+              &nbsp;&nbsp;Red: 192.168.1.128/26, rango 192.168.1.129 – 192.168.1.190, broadcast 192.168.1.191.<br><br>
+              Subred C (20 hosts): máscara /27 → 32 IPs (2<sup>5</sup>).<br>
+              &nbsp;&nbsp;Red: 192.168.1.192/27, rango 192.168.1.193 – 192.168.1.222, broadcast 192.168.1.223.<br><br>
+              Enlace WAN D (2 hosts): máscara /30 → 4 IPs (2<sup>2</sup>).<br>
+              &nbsp;&nbsp;Red: 192.168.1.224/30, IPs útiles: 192.168.1.225 y 192.168.1.226, broadcast 192.168.1.227.
+            </div>
+            <p><span class="highlight">Ahorro:</span> Sin VLSM se habría usado /26 en todas, desperdiciando IPs en los enlaces WAN.</p>
+          </div>
+
+          <!-- SLIDE 12: EJEMPLO 2 VLSM -->
+          <div class="slide">
+            <h2>📋 12. Ejemplo 2 – Red 10.0.0.0/16</h2>
+            <p><strong>Requerimientos:</strong> Oficina Principal: 500 hosts, Sucursal 1: 200 hosts, Sucursal 2: 100 hosts, enlace P2P: 2 hosts.</p>
+            <div class="example-box">
+              1. Oficina Principal (500 hosts): /23 → 512 IPs.<br>
+              &nbsp;&nbsp;10.0.0.0/23, rango 10.0.0.1 – 10.0.1.254, broadcast 10.0.1.255.<br>
+              2. Sucursal 1 (200 hosts): /24 → 256 IPs.<br>
+              &nbsp;&nbsp;10.0.2.0/24, rango 10.0.2.1 – 10.0.2.254, broadcast 10.0.2.255.<br>
+              3. Sucursal 2 (100 hosts): /25 → 128 IPs.<br>
+              &nbsp;&nbsp;10.0.3.0/25, rango 10.0.3.1 – 10.0.3.126, broadcast 10.0.3.127.<br>
+              4. Enlace P2P: /30 → 4 IPs.<br>
+              &nbsp;&nbsp;10.0.3.128/30, IPs 10.0.3.129 y 10.0.3.130, broadcast 10.0.3.131.
+            </div>
+            <p>Se optimizó una red grande (/16) adaptando cada subred al número exacto de hosts.</p>
+          </div>
+
+          <!-- SLIDE 13: EJEMPLO 3 Y CIERRE -->
+          <div class="slide">
+            <h2>📋 13. Ejemplo 3 – 172.16.0.0/22 para una empresa</h2>
+            <p><strong>Requerimientos:</strong> Ingeniería: 300 hosts, Ventas: 150 hosts, IT: 50 hosts, 3 enlaces WAN.</p>
+            <div class="example-box">
+              Red base: 172.16.0.0/22 (1024 IPs).<br>
+              1. Ingeniería (300 hosts): /23 (512 IPs) → 172.16.0.0/23.<br>
+              2. Ventas (150 hosts): /24 (256 IPs) → 172.16.2.0/24.<br>
+              3. IT (50 hosts): /26 (64 IPs) → 172.16.3.0/26.<br>
+              4. Enlaces WAN (2 hosts c/u): /30 cada uno.<br>
+              &nbsp;&nbsp;WAN1: 172.16.3.64/30,  WAN2: 172.16.3.68/30,  WAN3: 172.16.3.72/30.
+            </div>
+            <p><span class="highlight">Conclusión:</span> VLSM evita desperdiciar más de 700 direcciones en este caso. Es fundamental en redes IPv4 modernas.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="arrow-btn" id="nextArrow" onclick="changeSlide(1)">❯</div>
+    </div>
+
+    <!-- INDICADORES INFERIORES -->
+    <div class="nav-controls">
+      <div class="dot-indicators" id="dotIndicators"></div>
+      <span class="page-indicator" id="pageIndicator"></span>
+    </div>
+  </div>
+
+  <script>
+    // NAVEGACIÓN
+    const slidesTrack = document.getElementById('slidesTrack');
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+    const prevArrow = document.getElementById('prevArrow');
+    const nextArrow = document.getElementById('nextArrow');
+    const dotContainer = document.getElementById('dotIndicators');
+    const pageIndicator = document.getElementById('pageIndicator');
+
+    function createDots() {
+      dotContainer.innerHTML = '';
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        if (i === 0) dot.classList.add('active');
+        dot.setAttribute('data-index', i);
+        dot.addEventListener('click', function() {
+          goToSlide(parseInt(this.getAttribute('data-index')));
+        });
+        dotContainer.appendChild(dot);
+      }
+    }
+
+    function updateSlidePosition() {
+      slidesTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+      document.querySelectorAll('.dot').forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentSlide);
+      });
+      pageIndicator.textContent = `Sección ${currentSlide + 1} de ${totalSlides}`;
+      prevArrow.classList.toggle('disabled', currentSlide === 0);
+      nextArrow.classList.toggle('disabled', currentSlide === totalSlides - 1);
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentSlide = index;
+        updateSlidePosition();
+      }
+    }
+
+    function changeSlide(direction) {
+      const newIndex = currentSlide + direction;
+      if (newIndex >= 0 && newIndex < totalSlides) {
+        currentSlide = newIndex;
+        updateSlidePosition();
+      }
+    }
+
+    window.changeSlide = changeSlide;
+    window.goToSlide = goToSlide;
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+      if (e.key === 'ArrowRight') changeSlide(1);
+    });
+
+    createDots();
+    updateSlidePosition();
+  </script>
+</body>
+</html>
